@@ -1,9 +1,10 @@
 import '@/global.css';
+import { Stack, useRootNavigationState, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Stack, useRouter, useRootNavigationState } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { getAccessToken } from '@/lib/auth';
+import { getAccessToken, getStoredUser } from '../lib/auth';
+import { getHomeRouteForRole, getPrimaryRole } from '../lib/roleNavigation';
 
 /**
  * Disposition racine + garde d'authentification.
@@ -28,15 +29,22 @@ export default function RootLayout() {
   useEffect(() => {
     // Tant que la navigation racine n'est pas montée, on ne redirige pas.
     if (!navState?.key) return;
+async function checkAuth() {
+  const token = await getAccessToken();
 
-    async function checkAuth() {
-      const token = await getAccessToken();
-      if (!token) {
-        router.replace('/login');
-      }
-      setChecking(false);
-    }
-    checkAuth();
+  if (!token) {
+    router.replace('/login');
+  } else {
+    const user = await getStoredUser();
+    router.replace(
+      getHomeRouteForRole(getPrimaryRole(user?.roles))
+    );
+  }
+
+  setChecking(false);
+}
+
+checkAuth();
   }, [navState?.key, router]);
 
   return (

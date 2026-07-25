@@ -1,15 +1,16 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
-import { MaterialIcons } from '@expo/vector-icons';
 
-import { PhoneInput } from './components/PhoneInput';
-import { PasswordInput } from './components/PasswordInput';
-import { PrimaryButton } from './components/PrimaryButton';
-import { api, ApiError } from '@/lib/api';
 import { saveTokens } from '@/lib/auth';
+import { AuthApiError, login } from '@/lib/authApi';
 import { colors } from '@/theme/colors';
+
+import { PasswordInput } from './components/PasswordInput';
+import { PhoneInput } from './components/PhoneInput';
+import { PrimaryButton } from './components/PrimaryButton';
 
 /**
  * ÉCRAN DE CONNEXION.
@@ -38,13 +39,13 @@ export function LoginScreen() {
     try {
       // Le backend attend le numéro brut (sans préfixe). On retire juste les espaces.
       const cleanPhone = phone.replace(/\s/g, '');
-      const auth = await api.login(cleanPhone, password);
+      const auth = await login(cleanPhone, password);
       await saveTokens(auth);
       // Connexion réussie → on remplace l'écran de login par le tableau de bord.
       router.replace('/');
     } catch (e) {
       // On traduit l'erreur backend en message clair pour le chauffeur.
-      if (e instanceof ApiError && e.status === 401) {
+     if (e instanceof AuthApiError && e.status === 401) {
         setError('Numéro ou mot de passe incorrect.');
       } else {
         setError('Connexion impossible. Vérifiez votre réseau et réessayez.');
