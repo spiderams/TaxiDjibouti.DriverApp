@@ -1,6 +1,6 @@
-import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import type { AuthResponse } from './types';
+import { Platform } from 'react-native';
+import type { AuthResponse, AuthUser } from './types';
 
 /**
  * Stockage des jetons JWT (access + refresh).
@@ -17,6 +17,7 @@ import type { AuthResponse } from './types';
 
 const ACCESS_KEY = 'td.accessToken';
 const REFRESH_KEY = 'td.refreshToken';
+const USER_KEY = 'td.user';
 
 const isWeb = Platform.OS === 'web';
 
@@ -47,6 +48,19 @@ const storage = {
 export async function saveTokens(auth: AuthResponse): Promise<void> {
   await storage.setItem(ACCESS_KEY, auth.accessToken);
   await storage.setItem(REFRESH_KEY, auth.refreshToken);
+  await storage.setItem(USER_KEY, JSON.stringify(auth.user));
+}
+
+/** Récupère l'utilisateur connecté, ou null si absent/invalide. */
+export async function getStoredUser(): Promise<AuthUser | null> {
+  const rawUser = await storage.getItem(USER_KEY);
+  if (!rawUser) return null;
+  try {
+    return JSON.parse(rawUser) as AuthUser;
+  } catch {
+    await storage.removeItem(USER_KEY);
+    return null;
+  }
 }
 
 /** Récupère le jeton d'accès courant, ou null si non connecté. */
@@ -63,4 +77,5 @@ export async function getRefreshToken(): Promise<string | null> {
 export async function clearTokens(): Promise<void> {
   await storage.removeItem(ACCESS_KEY);
   await storage.removeItem(REFRESH_KEY);
+  await storage.removeItem(USER_KEY);
 }
