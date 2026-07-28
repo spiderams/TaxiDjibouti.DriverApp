@@ -1,6 +1,6 @@
-# TaxiDjibouti — App mobile multi-rôles
+# TaxiDjibouti — App Chauffeur
 
-Application mobile **client, chauffeur et admin** de TaxiDjibouti (service de réservation de taxi/VTC à Djibouti).
+Application mobile **chauffeur** de TaxiDjibouti (service de réservation de taxi/VTC à Djibouti).
 Construite avec **Expo (React Native)** + TypeScript. Se connecte au backend .NET
 (`TaxiDjiboutiV2`) via API REST et SignalR temps réel (`RideHub`).
 
@@ -34,14 +34,6 @@ npx expo start         # puis : 'a' (Android), ou scanner le QR avec Expo Go
 
 ```
 src/
-├── app/                       # routes Expo Router
-│   ├── (auth)/login.tsx       # connexion
-│   └── (app)/                 # zone authentifiée
-│       ├── index.tsx          # choix/redirection multi-rôles
-│       ├── client/index.tsx   # espace client mobile
-│       ├── driver/index.tsx   # espace chauffeur mobile
-│       └── admin/index.tsx    # espace admin mobile
-├── features/multirole/        # écrans client/admin + accueil multi-rôles
 ├── theme/colors.ts            # palette du design (DESIGN.md)
 ├── lib/                       # couche métier partagée
 │   ├── types.ts               #   types miroir du backend (RideStatus, événements SignalR…)
@@ -55,6 +47,9 @@ src/
 │   ├── MapPlaceholder.tsx     #   fond de carte (provisoire)
 │   ├── EarningsCard.tsx       #   carte « gains du jour »
 │   └── BottomNav.tsx          #   navigation du bas
+└── app/
+    ├── _layout.tsx            # disposition racine
+    └── index.tsx              # tableau de bord (assemble les composants)
 ```
 
 Voir `CLAUDE.md` pour les conventions du projet.
